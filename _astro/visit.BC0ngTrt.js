@@ -1,0 +1,1 @@
+var e=Date.now(),t=0;try{let n=Number(localStorage.getItem(`cx-last`)??0);t=Number(localStorage.getItem(`cx-since`)??0),e-n>216e5&&(t=n,localStorage.setItem(`cx-since`,String(t))),localStorage.setItem(`cx-last`,String(e))}catch{}var n=e=>t>0&&Date.parse(e)>t;for(let e of document.querySelectorAll(`[data-up]`))n(e.dataset.up)&&(e.dataset.new=``);export{n as t};

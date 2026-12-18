@@ -1,0 +1,1 @@
+var e=`cx-stack`,t=function(){try{return new Set(JSON.parse(localStorage.getItem(e)??`[]`))}catch{return new Set}}();function n(n=t){let r=new Set(n);t.clear();for(let e of r)t.add(e);try{localStorage.setItem(e,JSON.stringify([...t]))}catch{}dispatchEvent(new Event(`cx-stack`))}function r(e){t.delete(e)||t.add(e),n()}export{t as n,r,n as t};

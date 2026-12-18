@@ -1,0 +1,1 @@
+function e(e,t={},...n){let r=document.createElement(e);for(let[e,n]of Object.entries(t))r.setAttribute(e,n);return r.append(...n),r}function t(e,t){let n=e.textContent;e.addEventListener(`click`,async()=>{await navigator.clipboard.writeText(t()),e.textContent=`Copied`,setTimeout(()=>e.textContent=n,1600)})}export{e as n,t};
