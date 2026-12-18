@@ -1,0 +1,14 @@
+---
+import { alert, date } from '../lib/data';
+---
+<div class="msg">
+  <h2 class="h2" style="--block: var(--red)">{alert.head}</h2>
+  <p class="msg__body">{alert.body}</p>
+  {alert.updated && <p class="msg__sign hud">CYANIDEX // UPDATED {date(alert.updated).toUpperCase()}</p>}
+</div>
+
+<style>
+  .msg { max-width: 760px; padding: 22px 24px; background: #1a0d12; border-left: 4px solid var(--red); }
+  .msg__body { margin-top: 10px; font-size: 16px; line-height: 1.65; color: #e3c9ce; }
+  .msg__sign { margin-top: 10px; font-weight: 600; font-size: 13px; color: #b89aa0; }
+</style>

@@ -1,0 +1,142 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import ModPic from '../components/ModPic.astro';
+import VersionPlate from '../components/VersionPlate.astro';
+import AlertNote from '../components/AlertNote.astro';
+import StatusFx from '../components/StatusFx.astro';
+import { alert, counts, date, game, href, mods, newest, scripted } from '../lib/data';
+import { STATES, type State } from '../lib/status';
+
+const groups: { state: State; empty: string }[] = [
+  { state: 'needs', empty: 'Nothing confirmed broken.' },
+  { state: 'progress', empty: 'Nothing in the works.' },
+  { state: 'unknown', empty: 'Everything checked.' },
+  { state: 'updated', empty: `Nothing updated for ${game.version} yet.` }
+];
+const order = groups.map((g) => g.state);
+const cells = mods.filter((m) => m.kind === 'script').sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+const tally = groups.map((g) => `${counts[g.state]} ${STATES[g.state].label.toLowerCase()}`);
+const line = (m: (typeof mods)[number]) =>
+  m.note || (m.state === 'progress' && m.next ? `${m.next} in the works` : m.state === 'updated' ? `Updated ${date(m.updated)}` : `Last update ${date(m.updated)}`);
+---
+<Base title={`Patch ${game.version} status // CyanideX`} description={`Which CyanideX mods work on Cyberpunk 2077 ${game.version}: updated, in progress, unconfirmed or broken.`} active="patch" tone={alert.on ? 'dark' : 'yellow'}>
+  <Band label="Patch status" theme={alert.on ? 'wall' : 'hazard'} kicker={`CYBERPUNK 2077 ${game.version} // OUT ${date(game.built).toUpperCase()}`} tagline="status-check" taglineLabel="status check" banner={`${counts.updated} OF ${scripted} SCRIPT MODS UPDATED`}>
+    PATCH<VersionPlate text={game.version} />
+  </Band>
+
+  {alert.on && (
+    <section id="alert" class="wrap sect" aria-label="Patch alert">
+      <AlertNote />
+    </section>
+  )}
+
+  <section class="wrap sect" aria-label="Summary">
+    <div class="meter" role="img" aria-label={tally.join(', ')} style={`--n: ${cells.length}`}>
+      {cells.map((m) => <span data-state={m.state}></span>)}
+    </div>
+    <div class="bar">
+      <ul class="legend">
+        {groups.map((g, i) => <li data-state={g.state}><span class="sq" aria-hidden="true"></span>{tally[i]}</li>)}
+      </ul>
+      <div class="bar__segs">
+        <div class="seg" role="group" aria-label="Which mods">
+          <button type="button" data-only="all" aria-pressed="true">Everything</button>
+          <button type="button" data-only="mine" aria-pressed="false">My stack</button>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" data-view="columns" aria-pressed="true">Columns</button>
+          <button type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap sect sect--last">
+    <div class="board" id="board" data-view="columns">
+    {groups.map((g) => {
+      const list = mods.filter((m) => m.state === g.state).sort(newest);
+      return (
+        <section class="group" data-state={g.state} aria-labelledby={`g-${g.state}`}>
+          <h2 id={`g-${g.state}`} class="group__head"><span class="sq" aria-hidden="true"></span>{STATES[g.state].label}<span class="group__n">{list.length}</span></h2>
+          {list.length ? (
+            <ul class="rows">
+              {list.map((m) => (
+                <li data-id={m.id}><a class="row card" href={m.url} data-state={m.state} data-up={m.updated}>
+                  <span class="shot row__shot"><ModPic src={m.image} widths={[160]} sizes="72px" /><StatusFx state={m.state} seed={m.id} lite /></span>
+                  <span class="row__text"><span class="row__name">{m.name} <span class="newtag">NEW</span></span><span class="row__line"><span class="ver">v{m.version}</span> {line(m)}</span></span>
+                </a></li>
+              ))}
+            </ul>
+          ) : <p class="empty">{g.empty}</p>}
+        </section>
+      );
+    })}
+    </div>
+    <p id="mine-empty" class="empty" hidden>Your stack is empty. <a href={href('stack/')}>Pick your mods</a> and this shows only those.</p>
+    <section class="fw" aria-labelledby="fw-h">
+      <h2 id="fw-h" class="h2">Frameworks</h2>
+      <p class="fw__note">Most script mods lean on these. An update after {game.base.version} came out usually means it's ready.</p>
+      <ul class="fw__list">
+        {game.frameworks.map((f) => (
+          <li data-state={f.fresh ? 'updated' : 'unknown'}>
+            <a href={`https://www.nexusmods.com/cyberpunk2077/mods/${f.id}`}>
+              <span class="fw__name">{f.name} <span class="ver">v{f.version}</span></span>
+              <span class="fw__when hud">{f.fresh ? 'UPDATED' : 'LAST UPDATE'} {date(f.updated).toUpperCase()}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <p class="assets"><span class="sq" aria-hidden="true"></span><span>{counts.asset} asset-only mods are assumed fine, they rarely break. <a href={href('mods/?status=asset')}>See them</a></span></p>
+  </div>
+</Base>
+
+<script>
+  import '../scripts/patch';
+</script>
+
+<style>
+  .sect { padding-top: var(--below-band); }
+  .sect--last { display: flex; flex-direction: column; gap: 32px; padding-bottom: clamp(56px, 6vw, 88px); }
+
+  .meter { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 4px; height: 28px; }
+  .meter span { background: var(--st); }
+  .meter [data-state='progress'] { background-image: var(--stripe-y); background-size: var(--stripe-size); }
+  .meter [data-state='unknown'] { background: #5e5e5e; }
+  .meter [data-state='needs'] { background: #b3142e; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 0; list-style: none; font: 700 14px var(--hud); letter-spacing: 0.12em; text-transform: uppercase; color: var(--soft); }
+  .legend li { display: inline-flex; align-items: center; gap: 8px; }
+  .sq { flex: 0 0 auto; width: 10px; height: 10px; background: var(--st, var(--asset)); }
+
+  .group__head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font: 700 15px var(--hud); letter-spacing: 0.2em; text-transform: uppercase; color: var(--st); }
+  .group[data-state='needs'] .group__head { color: var(--red-text); }
+  .group__n { margin-left: 4px; color: var(--soft); }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 14px; align-items: start; }
+  .board[data-view='list'] { grid-template-columns: 1fr; }
+  .board[data-view='list'] .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+  .group { padding: 14px; background: var(--panel-2); border-top: 4px solid var(--st); }
+  .rows { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 7px; background: var(--panel-3); text-decoration: none; }
+  .row:hover { background: #2a2a2a; }
+  .row__shot { flex: 0 0 64px; height: 36px; }
+  .row__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .row__name { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
+  .ver { font-size: 14px; }
+  .row__line { font-size: 12.5px; color: #a8a8a8; }
+  .empty { font-size: 14px; color: var(--muted); }
+  .assets { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--muted); }
+  .assets a { margin-left: 6px; color: var(--yellow); font-weight: 700; }
+  .assets .sq { flex: none; }
+  .bar__segs { display: flex; flex-wrap: wrap; gap: 8px; }
+  .empty a { color: var(--yellow); font-weight: 700; }
+
+  .fw { display: flex; flex-direction: column; gap: 12px; }
+  .fw__note { font-size: 14px; color: var(--muted); }
+  .fw__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .fw__list a { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; background: var(--panel-3); border-left: 4px solid var(--st); text-decoration: none; }
+  .fw__list a:hover { background: #2a2a2a; }
+  .fw__name { font-weight: 700; font-size: 14px; }
+  .fw__when { font-size: 12px; letter-spacing: 0.14em; color: var(--st); }
+</style>

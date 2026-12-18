@@ -1,0 +1,24 @@
+{
+  "name": "cyanidex-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "dev": "astro dev",
+    "admin": "node src/admin/start.mjs",
+    "build": "astro build",
+    "publish": "node scripts/publish.mjs",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource/rajdhani": "^5.3.1",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

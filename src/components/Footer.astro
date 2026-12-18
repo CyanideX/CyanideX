@@ -1,0 +1,42 @@
+---
+import Tagline from './Tagline.astro';
+import { href, PAGES, site } from '../lib/data';
+---
+<footer class="foot on-yellow">
+  <div class="stripe" aria-hidden="true"></div>
+  <div class="foot__in">
+    <div class="foot__cols">
+      <div class="foot__brand">
+        <div class="foot__lockup">
+          <p class="foot__mark">CYANIDEX</p>
+          <Tagline name="addicted-to-modding" label="addicted to modding" class="foot__tag" />
+        </div>
+      </div>
+      <nav class="foot__col" aria-label="Site">
+        <p class="hud">SITE</p>
+        <a href={href()}>Home</a>
+        {PAGES.map((p) => <a href={href(p.to)}>{p.label}</a>)}
+      </nav>
+      <nav class="foot__col" aria-label="Elsewhere">
+        <p class="hud">ELSEWHERE</p>
+        {site.socials.map((s) => <a href={s.url}>{s.label}</a>)}
+      </nav>
+    </div>
+    <p class="foot__legal">Game version from GOG, mod versions and stats from Nexus Mods, refreshed each time I publish. Whether a mod is broken is my call after testing. Cyberpunk 2077 is a trademark of CD PROJEKT S.A. Not affiliated with CD PROJEKT RED or Nexus Mods.</p>
+  </div>
+</footer>
+
+<style>
+  .foot { background: var(--yellow); color: var(--ink); }
+  .foot__in { max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding: 48px var(--gutter) 30px; }
+  .foot__cols { display: flex; flex-wrap: wrap; gap: 32px 56px; justify-content: space-between; }
+  .foot__brand { flex: 1 1 300px; }
+  .foot__lockup { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: clamp(38px, 5vw, 64px); }
+  .foot__mark { font-weight: 800; font-size: 1em; line-height: 0.9; letter-spacing: 0.01em; }
+  .foot__lockup :global(.foot__tag) { width: 3.3em; margin-top: -0.12em; }
+  .foot__col { display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
+  .foot__col .hud { margin-bottom: 8px; font-size: 13px; }
+  .foot__col a { padding: 8px 0; font-weight: 600; font-size: 14px; text-decoration: none; }
+  .foot__col a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .foot__legal { margin-top: 36px; max-width: 900px; font-size: 12px; line-height: 1.6; color: #3a2e08; }
+</style>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import HazardHome from '../components/HazardHome.astro';
+import { alert, game } from '../lib/data';
+
+const wall = alert.on && alert.blackwallHome;
+---
+<Base title={wall ? `Patch ${game.version} alert // CyanideX` : 'CyanideX // Mods for Cyberpunk 2077'} active="home" tone={wall ? 'dark' : 'overlay'} ribbon={false}>
+  <HazardHome theme={wall ? 'wall' : 'hazard'} />
+</Base>

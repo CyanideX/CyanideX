@@ -1,0 +1,209 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import { game, helpSections as sections, href, mods, rivalsOf, tagFor } from '../lib/data';
+import { STATES } from '../lib/status';
+
+const all = sections.flatMap((s) => s.qs);
+const tagCount = new Map<string, number>();
+for (const t of all.flatMap((q) => q.tags)) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+const topics = [...tagCount].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
+const names = { mods: mods.map((m) => m.name), frameworks: game.frameworks.map((f) => f.name) };
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+<Base title="Help // CyanideX" description="Answers to the questions people ask most about CyanideX mods, plus a log reader that points at the mod that broke." active="help">
+  <Band label="Help" kicker="HELP DESK // ANSWERS BEFORE YOU ASK" tagline="hold-tight" taglineLabel="hold tight" banner={`${all.length} ANSWERS`}>
+    HELP
+  </Band>
+
+  <div class="wrap ask">
+    <div class="ask__row">
+    <label class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <span class="sr">Search every answer</span>
+      <input id="q" type="search" placeholder="What's going on? Try uninstall or too dark" autocomplete="off">
+    </label>
+    <button id="paste" class="btn btn--yellow" type="button">Paste your log</button>
+    </div>
+    <div class="topics" role="group" aria-label="Common problems">
+      {topics.map((t) => <button type="button" class="chip chip--hud" data-topic={t} aria-pressed="false">{t}</button>)}
+    </div>
+  </div>
+
+  <div class="wrap desk">
+    <nav class="rail" aria-label="Pick a mod">
+      <p class="rail__label hud">MODS WITH ANSWERS</p>
+      {sections.map((s) => <a href={`#${s.key}`} data-key={s.key}><span>{s.name}</span><span class="hud">{s.qs.length}</span></a>)}
+      <a href="#logs" data-key="logs"><span>Read my log</span><span class="hud">TOOL</span></a>
+    </nav>
+
+    <div class="pages">
+      <p id="none" class="none" hidden>Nothing yet. Ask on Nexus and it might end up here.</p>
+      {sections.map((s) => {
+        const rivals = s.mod ? rivalsOf(s.mod.id) : [];
+        return (
+          <section class="page" data-key={s.key} aria-labelledby={`h-${s.key}`}>
+            <header class="page__head">
+              <div>
+                <p class="hud page__sub">{s.sub}</p>
+                <h2 id={`h-${s.key}`}>{s.name}</h2>
+              </div>
+              {s.mod && (
+                <div class="page__acts">
+                  <a class="btn btn--yellow" href={s.mod.url}>Nexus page</a>
+                  <a class="btn btn--line" href={href(`mods/?mod=${s.mod.id}`)} data-state={s.mod.state}><span class="sq" aria-hidden="true"></span>{tagFor(s.mod) || STATES[s.mod.state].tag}</a>
+                </div>
+              )}
+            </header>
+
+            {s.guide && (
+              <section class="guide" aria-label={s.guide.title}>
+                <p class="guide__head"><span class="hud">MOST ASKED</span>{s.guide.title}</p>
+                {s.guide.note && <p class="guide__note">{s.guide.note}</p>}
+                <ol>
+                  {s.guide.steps.map((st, i) => <li><b>{pad(i + 1)}</b><span>{st.head}</span><p>{st.body}</p></li>)}
+                </ol>
+                {s.guide.warn && <p class="guide__warn">{s.guide.warn}</p>}
+              </section>
+            )}
+
+            <div class="qs">
+              {s.qs.map((x) => (
+                <details class="q" data-find={`${x.q} ${x.a} ${x.tags.join(' ')}`.toLowerCase()}>
+                  <summary>{x.q}<span class="q__sign" aria-hidden="true"></span></summary>
+                  <p>{x.a}</p>
+                  <p class="tags">{x.tags.map((t) => <span>{t}</span>)}</p>
+                </details>
+              ))}
+            </div>
+
+            {(rivals.length > 0 || s.good) && (
+              <div class="compat">
+                {rivals.length > 0 && (
+                  <div class="compat__box compat__box--bad">
+                    <p class="hud">DOESN'T WORK WITH</p>
+                    {rivals.map((r) => <p><b>{r.label}:</b> {r.names.slice(0, 5).join(', ')}{r.names.length > 5 && ` and ${r.names.length - 5} more`}</p>)}
+                  </div>
+                )}
+                {s.good && (
+                  <div class="compat__box compat__box--good">
+                    <p class="hud">WORKS WITH</p>
+                    {s.good.map((g) => <p><b>{g.name}</b> {g.why}</p>)}
+                  </div>
+                )}
+                <a class="compat__go" href={href('stack/')}><span class="hud">MY STACK</span><span>Check your whole mod list at once</span></a>
+              </div>
+            )}
+          </section>
+        );
+      })}
+
+      <section class="page logs" data-key="logs" aria-labelledby="h-logs">
+        <header class="page__head"><div><p class="hud page__sub">TOOL // RUNS IN YOUR BROWSER, NOTHING IS UPLOADED</p><h2 id="h-logs">Read my log</h2></div></header>
+        <p class="logs__how">Drop in your CET, RED4ext or redscript log and it lists the errors that name one of my mods. Logs live in <code>bin/x64/plugins/cyber_engine_tweaks</code>, <code>red4ext/logs</code> and <code>r6/logs</code>.</p>
+        <label class="logs__drop" id="drop">
+          <span class="sr">Paste a log</span>
+          <textarea id="log" rows="8" placeholder="Paste a log here, or drop the files on this box. It reads it straight away."></textarea>
+        </label>
+        <div class="logs__acts">
+          <label class="btn btn--line"><input id="files" type="file" accept=".log,.txt" multiple class="sr">Pick log files</label>
+          <button id="read" class="btn btn--yellow" type="button">Read it</button>
+        </div>
+        <div id="found" aria-live="polite"></div>
+      </section>
+
+      <section class="stuck" aria-labelledby="stuck-h">
+        <h2 id="stuck-h">Still stuck?</h2>
+        <p>Post a bug report on the mod's Nexus page with your game version, your mod list (a <a href={href('stack/')}>My stack</a> link does the job) and the log that showed the error.</p>
+      </section>
+    </div>
+  </div>
+
+  <script id="help-data" type="application/json" set:html={JSON.stringify(names)} />
+</Base>
+
+<script>
+  import '../scripts/help';
+  import '../scripts/logs';
+</script>
+
+<style>
+  .ask { display: flex; flex-direction: column; gap: 12px; padding-top: var(--below-band); }
+  .ask__row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ask__row .search { flex: 1 1 320px; min-height: 54px; }
+  .ask__row .btn { min-height: 54px; font-size: 13px; }
+  .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .desk { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; padding-top: 28px; padding-bottom: clamp(56px, 6vw, 88px); }
+  .rail { flex: 1 1 220px; max-width: 280px; display: flex; flex-direction: column; gap: 2px; }
+  .rail__label { margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+  .rail a { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-left: 4px solid transparent; font-weight: 700; font-size: 14px; text-decoration: none; color: var(--soft); }
+  .rail a:hover { background: #222; }
+  .rail a[aria-current='true'] { background: var(--panel); border-left-color: var(--yellow); color: #fff; }
+  .rail .hud { font-size: 13px; color: var(--dim); }
+  .pages { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 36px; }
+  .none { padding: 24px; background: var(--panel); color: var(--soft); }
+
+  .page { display: flex; flex-direction: column; gap: 20px; }
+  .page__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; }
+  .page__sub { font-size: 13px; color: var(--muted); }
+  .page h2 { margin-top: 6px; font-weight: 800; font-size: clamp(28px, 3.4vw, 44px); line-height: 0.95; text-transform: uppercase; }
+  .page__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .page__acts .btn { min-height: 44px; font-size: 12.5px; }
+  .sq { width: 9px; height: 9px; background: var(--st); }
+
+  .guide { display: flex; flex-direction: column; gap: 16px; padding: 22px clamp(16px, 2.4vw, 28px) 24px; background: var(--ink); border-top: 4px solid var(--yellow); }
+  .guide__head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-weight: 800; font-size: 22px; }
+  .guide__head .hud { padding: 3px 9px; background: var(--yellow); color: var(--ink); font-size: 12px; letter-spacing: 0.18em; }
+  .guide ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .guide li { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: var(--panel); }
+  .guide li b { font: 700 30px/1 var(--hud); color: var(--yellow); }
+  .guide li span { font-weight: 700; }
+  .guide li p { font-size: 14px; color: var(--soft); }
+  .guide__warn { font-size: 14px; color: #ffb3be; }
+  .guide__note { margin-top: -6px; font-size: 14px; color: var(--yellow); }
+
+  .qs { display: flex; flex-direction: column; gap: 6px; }
+  .q { background: var(--panel); }
+  .q summary { display: flex; align-items: center; gap: 14px; min-height: 58px; padding: 12px 18px; font-weight: 700; font-size: 16px; cursor: pointer; list-style: none; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary:hover { background: #222; }
+  .q__sign { flex: none; position: relative; width: 26px; height: 26px; margin-left: auto; background: #2e2e2e; }
+  .q__sign::before, .q__sign::after { content: ''; position: absolute; left: 7px; right: 7px; top: 12px; height: 2px; background: #fff; }
+  .q__sign::after { transform: rotate(90deg); transition: transform 0.2s var(--ease); }
+  .q[open] .q__sign { background: var(--yellow); }
+  .q[open] .q__sign::before, .q[open] .q__sign::after { background: var(--ink); }
+  .q[open] .q__sign::after { transform: rotate(0deg); }
+  .q > p { max-width: 720px; padding: 0 18px 12px; font-size: 15px; line-height: 1.6; color: #dadada; }
+  .q > .tags { padding-bottom: 18px; }
+  .q .tags > span { text-transform: uppercase; font-family: var(--hud); letter-spacing: 0.12em; }
+
+  .compat { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 10px; }
+  .compat__box { display: flex; flex-direction: column; gap: 8px; padding: 18px; background: var(--panel); border-top: 4px solid var(--red); font-size: 14px; color: var(--soft); }
+  .compat__box .hud { font-size: 13px; color: var(--red-text); }
+  .compat__box b { color: #fff; }
+  .compat__box--good { border-top-color: var(--cyan); }
+  .compat__box--good .hud { color: var(--cyan); }
+  .compat__go { display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 18px; background: var(--yellow); color: var(--ink); font-weight: 800; font-size: 19px; line-height: 1.15; text-decoration: none; }
+  .compat__go .hud { font-size: 13px; }
+
+  .logs__how { font-size: 14px; color: var(--soft); }
+  .logs code { padding: 1px 5px; background: #262626; font-size: 13px; }
+  .logs__drop textarea { width: 100%; padding: 14px; border: 2px dashed #3a3a3a; background: #181818; color: #e8e8e8; font: 13px/1.5 ui-monospace, Consolas, monospace; resize: vertical; outline: none; }
+  .logs__drop textarea:focus, .logs__drop.is-over textarea { border-color: var(--yellow); }
+  .logs__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .logs__acts .btn { min-height: 46px; font-size: 13px; }
+  .logs__acts label:focus-within { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  #found { display: flex; flex-direction: column; gap: 8px; }
+  #found :global(.hit) { padding: 14px 16px; background: var(--panel); border-left: 4px solid var(--red); }
+  #found :global(.hit p:first-child) { font-weight: 700; }
+  #found :global(.hit pre) { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 ui-monospace, Consolas, monospace; color: #cfcfcf; }
+  #found :global(.found__note) { font-size: 14px; color: var(--soft); }
+  #found :global(.verdict) { padding: 16px 18px; background: var(--panel); border-left: 6px solid var(--st); font-weight: 800; font-size: 18px; line-height: 1.3; }
+  #found :global(.verdict span) { display: block; margin-top: 4px; font-weight: 500; font-size: 14px; color: var(--soft); }
+
+  .stuck { display: flex; flex-direction: column; gap: 6px; padding: 22px clamp(16px, 2.4vw, 28px); border: 2px dashed #3a3a3a; }
+  .stuck h2 { font-weight: 800; font-size: 20px; }
+  .stuck p { font-size: 15px; color: var(--soft); }
+  .stuck a { color: var(--yellow); font-weight: 700; }
+</style>

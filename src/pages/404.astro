@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/data';
+---
+<Base title="Flatlined // CyanideX" noindex>
+  <section class="gone on-yellow">
+    <p class="hud">ERROR 404 // NO SIGNAL</p>
+    <h1>FLATLINED</h1>
+    <p class="gone__text">This page doesn't exist, or it fell behind the Blackwall.</p>
+    <a class="btn btn--ink" href={href('mods/')}>Browse mods</a>
+  </section>
+</Base>
+
+<style>
+  .gone { flex: 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 18px; min-height: 60vh; padding: 64px var(--gutter); background: var(--yellow); color: var(--ink); }
+  .gone .hud { font-size: 14px; letter-spacing: 0.24em; }
+  h1 { font-weight: 800; font-size: clamp(56px, 11vw, 160px); line-height: 0.84; }
+  .gone__text { max-width: 420px; font-size: 16px; }
+</style>

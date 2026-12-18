@@ -1,0 +1,123 @@
+{
+  "general": [],
+  "mods": {
+    "12490": {
+      "guide": {
+        "title": "How to uninstall Nova City",
+        "readyFor": "2.51",
+        "steps": [
+          {
+            "head": "Remove Nova City 2",
+            "body": "Uninstall it with your mod manager like any other mod."
+          },
+          {
+            "head": "Install Nova City Uninstall",
+            "body": "It's on the Files tab. Put it in Nova City's place and keep RED4ext installed."
+          },
+          {
+            "head": "Load your save",
+            "body": "Saves made during one of Nova City's weathers now load as sunny."
+          }
+        ],
+        "warn": "Skip step 2 and saves made during one of Nova City's weathers crash on load.",
+        "fallback": {
+          "note": "The uninstall file isn't updated for this game version yet. Until it is, do this instead.",
+          "steps": [
+            {
+              "head": "Set the weather to sunny",
+              "body": "Set it to sunny in Weather Switcher, then reset it so the game's own weather is back in charge. Console commands or another weather mod like Weathermancer work too."
+            },
+            {
+              "head": "Save the game",
+              "body": "Make a fresh save while it's still on vanilla weather."
+            },
+            {
+              "head": "Remove Nova City 2",
+              "body": "Uninstall it with your mod manager, then load that save."
+            }
+          ],
+          "warn": "Only saves made on vanilla weather load after this. Older saves made during one of Nova City's weathers crash, because those weathers are gone."
+        }
+      },
+      "qs": [
+        {
+          "q": "How do I uninstall Nova City?",
+          "a": "Install the Nova City Uninstall file in its place and keep RED4ext, so saves made during one of Nova City's weathers load as sunny. That file has to be updated for your game version. If it isn't yet, set the weather to sunny and reset it in Weather Switcher, save, then uninstall. Only saves made on vanilla weather load that way.",
+          "tags": [
+            "uninstall",
+            "crash"
+          ]
+        },
+        {
+          "q": "It's too dark at night. Is that a bug?",
+          "a": "No, night is meant to look like night. Turn up Night Exposure in Mod Settings, or add Nova Optics to boost shadow exposure. Still too dark? Check your display calibration and gamma.",
+          "tags": [
+            "too dark",
+            "settings"
+          ]
+        },
+        {
+          "q": "Does it work with other weather or lighting mods?",
+          "a": "No. It doesn't work with Nova City 1 or any other weather, lighting, ENV or exposure mod. It does work with ENV Tuner and any LUT.",
+          "tags": [
+            "conflicts"
+          ]
+        },
+        {
+          "q": "Can I use Ultra Fog with it?",
+          "a": "Not the full version, it replaces the same weather file. Use Ultra Fog Lite instead.",
+          "tags": [
+            "conflicts"
+          ]
+        },
+        {
+          "q": "Where did the NCR (no custom rain) file go?",
+          "a": "It's gone. Turn off Custom Rain in Mod Settings instead.",
+          "tags": [
+            "settings",
+            "rain"
+          ]
+        },
+        {
+          "q": "Do I still need the Day Speed add-on?",
+          "a": "No, Time Speed in Mod Settings does the same job. If you keep the add-on, leave Time Speed at 8 and the add-on's speed wins.",
+          "tags": [
+            "settings"
+          ]
+        },
+        {
+          "q": "Do I need a vignette removal mod?",
+          "a": "No, Nova City has no vignette.",
+          "tags": [
+            "visuals"
+          ]
+        }
+      ],
+      "good": [
+        {
+          "name": "Any LUT",
+          "why": "Nova LUT, Edge LUT and the rest"
+        },
+        {
+          "name": "ENV Tuner",
+          "why": "works alongside it"
+        },
+        {
+          "name": "Nova Optics",
+          "why": "for more shadow exposure"
+        }
+      ]
+    },
+    "15725": {
+      "qs": [
+        {
+          "q": "Does Blind Begone work with Nova City 2?",
+          "a": "No. Both change the game's ENV, so only one can load. Conflict Begone warns you in game if both are installed.",
+          "tags": [
+            "conflicts"
+          ]
+        }
+      ]
+    }
+  }
+}

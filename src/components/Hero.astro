@@ -1,0 +1,121 @@
+---
+import { Picture } from 'astro:assets';
+import hero from '../assets/hero-street.jpg';
+import Tagline from './Tagline.astro';
+import { alert, counts, game, href, stats } from '../lib/data';
+import { STATES } from '../lib/status';
+
+interface Props {
+  theme?: 'hazard' | 'wall';
+  broke?: string;
+}
+const { theme = 'hazard', broke = href('patch/') } = Astro.props;
+const wall = theme === 'wall';
+---
+<section class:list={['hero', wall ? 'hero--wall' : 'on-yellow']} aria-label={wall ? 'Patch alert' : 'Welcome'} data-parallax>
+  {wall && (
+    <>
+      <span class="hero__lines-wall" aria-hidden="true"></span>
+      <span class="fx-bw hero__bw-fx" aria-hidden="true"></span>
+      <span class="fx-tear hero__tear" aria-hidden="true"></span>
+    </>
+  )}
+    <div class="hero__photo">
+      <Picture src={hero} widths={[640, 1080, 1600]} sizes="(max-width: 860px) 100vw, 56vw" formats={['avif', 'webp']} alt="A hazy night street in Night City" loading="eager" fetchpriority="high" class="hero__img" />
+      <span class="hero__shade" aria-hidden="true"></span>
+      <span class="scanlines" aria-hidden="true"></span>
+      <span class="grain hero__grain" aria-hidden="true"></span>
+      <span class="hero__corner" aria-hidden="true"></span>
+      <span class="hero__loc hud" aria-hidden="true">WATSON // 23:47</span>
+      <div class="hero__readout hud" aria-label="Patch status">
+        <span>NIGHT CITY // GAME {game.version}</span>
+        <span class="hero__ok"><span class="dot ping" aria-hidden="true"></span><span>{counts.updated} {STATES.updated.tag}</span><span class="hero__up">{counts.progress} {STATES.progress.tag}</span></span>
+        <span class="hero__unk">{counts.unknown} {STATES.unknown.tag}</span>
+        <span class="hero__bw">{counts.needs} BEHIND THE BLACKWALL</span>
+      </div>
+    </div>
+  <div class="hero__text">
+    {wall && <a class="hero__warn hud" href={broke}><span class="dot ping ping--red" aria-hidden="true"></span>PATCH {game.version} // {alert.line}</a>}
+    <p class="hero__kicker hud">{stats.count} MODS // {stats.downloads} DOWNLOADS // GAME {game.version}</p>
+    <div class="hero__block">
+    <div class="hero__lockup">
+      <div class="hero__title">
+        <h1>CYANIDEX</h1>
+        <span class="glitch hero__g1" aria-hidden="true">CYANIDEX</span>
+        <span class="glitch hero__g2" aria-hidden="true">CYANIDEX</span>
+      </div>
+      <Tagline name="addicted-to-modding" label="addicted to modding" class="hero__tag" />
+    </div>
+    <p class="hero__banner">MODS FOR CYBERPUNK 2077</p>
+    <div class="hero__cta">
+      {wall ? (
+        <>
+          <a class="btn hero__line" href={broke}>See what broke</a>
+          <a class="btn hero__white" href={href('mods/')}>Browse {stats.count} mods</a>
+        </>
+      ) : (
+        <>
+          <a class="btn btn--line" href={href('patch/')}><span class="dot ping ping--ink" aria-hidden="true"></span>Patch {game.version} status</a>
+          <a class="btn btn--ink" href={href('mods/')}>Browse {stats.count} mods
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </a>
+        </>
+      )}
+    </div>
+    </div>
+  </div>
+  <span class="hero__stripe crawl" aria-hidden="true"></span>
+</section>
+
+<style>
+  .hero { position: relative; display: flex; min-height: clamp(640px, 60vw, 880px); overflow: hidden; background: var(--yellow); color: var(--ink); }
+  .hero__photo { position: absolute; inset: 0 auto 0 0; width: 54%; clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%); background: #0a0812; overflow: hidden; }
+  .hero__photo :global(.hero__img) { position: absolute; left: -4%; top: -4%; width: 108%; height: 108%; max-width: none; object-fit: cover; object-position: 30% 50%; transform: translate3d(var(--px, 0px), var(--py, 0px), 0); transition: transform 0.6s var(--ease); }
+  .hero__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 8, 18, 0.55) 0%, rgba(10, 8, 18, 0) 22%, rgba(10, 8, 18, 0) 62%, rgba(10, 8, 18, 0.6) 100%); }
+  .hero__grain { opacity: 0.08; }
+  .hero__corner { position: absolute; top: 92px; left: clamp(16px, 2.2vw, 32px); width: 22px; height: 22px; border-top: 2px solid rgba(254, 191, 24, 0.75); border-left: 2px solid rgba(254, 191, 24, 0.75); }
+  .hero__loc { position: absolute; top: 98px; left: calc(clamp(16px, 2.2vw, 32px) + 34px); font-weight: 600; font-size: 12px; letter-spacing: 0.24em; color: rgba(255, 255, 255, 0.72); }
+  .hero__readout { position: absolute; left: var(--gutter); bottom: 58px; display: flex; flex-direction: column; gap: 5px; padding: 12px 16px; background: rgba(10, 6, 18, 0.86); border-left: 4px solid var(--yellow); font-weight: 600; font-size: 13px; color: #e4e4e4; }
+  .hero__ok { display: inline-flex; align-items: center; gap: 9px; color: var(--cyan); }
+  .hero__up { color: var(--yellow); }
+  .hero__unk { color: var(--soft); }
+  .hero__bw { color: #ff4d63; }
+
+  .hero__text { position: relative; margin-left: auto; width: 50%; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; padding: 96px 0 72px; }
+  .hero__kicker { margin: 0 var(--gutter) 16px 0; font-size: 15px; letter-spacing: 0.24em; }
+  .hero__block { display: flex; flex-direction: column; }
+  .hero__lockup { display: flex; flex-direction: column; align-items: flex-end; margin-right: var(--gutter); font-size: clamp(52px, 7.4vw, 108px); }
+  .hero__title { position: relative; }
+  .hero__title h1, .hero__title .glitch { font-weight: 800; font-size: 1em; line-height: 0.84; letter-spacing: 0.005em; }
+  .hero__g1 { color: #d9102c; }
+  .hero__g2 { color: #fff; animation-delay: 0.12s; }
+  .hero__lockup :global(.hero__tag) { width: 3em; margin-top: -0.14em; }
+  /* Zero width so only the title sets how wide the bar is */
+  .hero__banner { width: 0; min-width: 100%; margin-top: 16px; padding: 20px 16px; text-align: center; background: var(--ink); color: var(--yellow); font-weight: 800; font-size: clamp(17px, 1.8vw, 26px); letter-spacing: 0.05em; }
+  .hero__cta { width: 0; min-width: 100%; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .hero__stripe { position: absolute; inset: auto 0 0; height: 18px; z-index: 4; background-image: var(--stripe); background-size: var(--stripe-size); }
+
+  /* Blackwall theme */
+  .hero--wall { background: linear-gradient(160deg, #2e1118 0%, #180b15 50%, #0a0812 100%); color: #fff; }
+  .hero__lines-wall { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, rgba(0, 0, 0, 0) 1px 3px); }
+  .hero__bw-fx { background: repeating-linear-gradient(180deg, rgba(6, 0, 3, 0.9) 0 4px, rgba(214, 22, 52, 0.35) 4px 6px); animation-duration: 7s; }
+  .hero__tear { animation-duration: 7s; }
+  .hero__warn { margin: 0 var(--gutter) 18px 0; display: inline-flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--red); background: rgba(20, 0, 6, 0.7); color: var(--red-text); font-size: 14px; letter-spacing: 0.2em; text-decoration: none; }
+  .hero--wall .hero__g1 { color: var(--red); animation-duration: 3.2s; }
+  .hero--wall .hero__g2 { color: #0a0812; animation-duration: 3.2s; animation-delay: 0.15s; }
+  .hero--wall .hero__banner { background: #fff; color: var(--ink); }
+  .hero__line { border-color: var(--red); color: #fff; }
+  .hero__line:hover { background: rgba(255, 45, 72, 0.15); }
+  .hero__white { background: #fff; color: var(--ink); }
+  .hero--wall .hero__stripe { background-image: linear-gradient(-45deg, var(--red) 25%, var(--ink) 25% 50%, var(--red) 50% 75%, var(--ink) 75%); }
+
+  @media (max-width: 860px) {
+    .hero { flex-direction: column; min-height: 0; }
+    .hero__photo { position: relative; inset: auto; width: 100%; height: 380px; clip-path: polygon(0 0, 100% 0, 100% 86%, 0 100%); }
+    .hero__readout { bottom: 64px; }
+    .hero__text { width: 100%; padding: 22px 0 52px; }
+    .hero__kicker { font-size: 12px; }
+    .hero__lockup { font-size: min(15.4vw, 62px); }
+    .hero__banner { padding: 14px 12px; font-size: 15px; }
+  }
+</style>

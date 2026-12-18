@@ -1,0 +1,278 @@
+---
+import Base from '../layouts/Base.astro';
+import Tagline from '../components/Tagline.astro';
+import ModPic from '../components/ModPic.astro';
+import { bySeverity, date, game, href, mods, reports, status } from '../lib/data';
+import { STATES } from '../lib/status';
+
+const rows = mods.slice().sort(bySeverity);
+const boot = {
+  builds: game.builds,
+  status,
+  reports,
+  mods: rows.map((m) => ({ id: m.id, name: m.name, updated: m.updated, autoKind: m.autoKind }))
+};
+---
+<Base title="Admin // CyanideX" noindex bare>
+  <header class="top">
+    <a class="top__mark" href={href()}><span aria-hidden="true"></span>CYANIDEX<b class="hud">ADMIN</b></a>
+    <p class="top__repo hud"><span id="conn" class="dot" aria-hidden="true"></span><span id="conn-text">CONNECTING</span></p>
+    <a class="top__site hud" href={href()}>VIEW SITE</a>
+  </header>
+
+  <section class="band on-yellow" aria-label="Admin">
+    <div class="band__in">
+      <div>
+        <p class="hud band__kicker">RUNS ON THIS PC // SAVES WITH YOUR GIT LOGIN</p>
+        <div class="lockup">
+          <h1>ADMIN</h1>
+          <Tagline name="keep-it-preem" label="keep it preem" class="band__tag" />
+        </div>
+      </div>
+      <ul class="tally" aria-label="Right now">
+        {(['updated', 'progress', 'unknown', 'needs'] as const).map((s) => <li data-state={s}><b id={`n-${s}`}>0</b><span class="hud">{STATES[s].tag}</span></li>)}
+      </ul>
+    </div>
+    <div class="stripe" aria-hidden="true"></div>
+  </section>
+
+  <div class="cards">
+    <section class="card-box" aria-labelledby="gv-h">
+      <div class="card-box__head"><h2 id="gv-h" class="hud">GAME VERSION</h2></div>
+      <p class="gv"><input id="game-version" type="text" inputmode="decimal" maxlength="16" aria-label="Current game version" spellcheck="false"><span id="game-src"></span></p>
+      <p class="small">Type the new version the day a patch drops and save. The site goes Blackwall until you check it.</p>
+      <ul class="builds">
+        {game.builds.slice(0, 3).map((b) => <li><span>Game {b.version}{b.name !== b.version && ' (fix)'}</span><span class="hud">{date(b.date).toUpperCase()}</span><span class:list={['who hud', b.kind === 'patch' && 'who--patch']}>{b.kind.toUpperCase()}</span></li>)}
+      </ul>
+      <button id="checked" class="switch switch--go" type="button" role="switch" aria-checked="false">
+        <span class="switch__track" aria-hidden="true"><span></span></span>
+        <span><span id="checked-label" class="switch__label"></span><span id="checked-text" class="switch__text"></span></span>
+      </button>
+      <button id="breaking" class="switch" type="button" role="switch" aria-checked="false" hidden>
+        <span class="switch__track" aria-hidden="true"><span></span></span>
+        <span><span id="breaking-label" class="switch__label"></span><span id="breaking-text" class="switch__text"></span></span>
+      </button>
+    </section>
+
+    <section class="card-box" aria-labelledby="al-h">
+      <div class="card-box__head"><h2 id="al-h" class="hud">PATCH ALERT PAGE</h2><span id="alert-state" class="alert-state hud"></span></div>
+      <div class="seg" role="group" aria-label="Alert mode">
+        <button type="button" data-mode="auto">AUTO</button>
+        <button type="button" data-mode="on">ON</button>
+        <button type="button" data-mode="off">OFF</button>
+      </div>
+      <p id="alert-help" class="small"></p>
+      <label class="field field--row">TURN ON AT<input id="alert-threshold" type="number" min="1" max="99" step="1"><span>mods needing an update</span></label>
+      <p class="hud sublabel">HOME PAGE DURING AN ALERT</p>
+      <div class="seg" role="group" aria-label="Home page during an alert">
+        <button type="button" data-home="yellow">YELLOW</button>
+        <button type="button" data-home="blackwall">BLACKWALL</button>
+      </div>
+      <p class="small">The Patch page always switches to Blackwall during an alert. Yellow keeps the home page as is, with a red notice bar.</p>
+      <label class="field">HEADLINE<input id="alert-head" type="text" maxlength="60"></label>
+      <label class="field">MESSAGE<textarea id="alert-body" rows="4" maxlength="400"></textarea></label>
+      <a class="preview" href={href('patch/')} target="_blank" rel="noopener">See the Patch page (live version)</a>
+    </section>
+
+    <section class="card-box" aria-labelledby="how-h">
+      <h2 id="how-h" class="hud">HOW IT SYNCS</h2>
+      <ol class="how">
+        <li><b>01</b><span>Publishing reads past game builds from GOG and your mod updates from Nexus, builds the site on this PC and pushes it. The current version is whatever you type above.</span></li>
+        <li><b>02</b><span>Save writes data/status.json, commits it with your git login, then publishes. It's live a minute or two later.</span></li>
+        <li><b>03</b><span>Spyglass flags mods when bug reports jump. They show red until you press Needs update to confirm or Works to reject.</span></li>
+        <li><b>04</b><span>Calls and flags clear themselves. A Nexus update after them, or a new patch, sends the mod back to auto.</span></li>
+      </ol>
+      <p class="small local">This page only exists while npm run admin is running on your PC. The public site has no admin page.</p>
+    </section>
+  </div>
+
+  <section class="mods" aria-labelledby="mods-h">
+    <div class="mods__head">
+      <h2 id="mods-h" class="h2">Mods</h2>
+      <div class="mods__tools">
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-tab="look">Needs a look <span id="t-look"></span></button>
+          <button type="button" data-tab="script">Script mods <span id="t-script"></span></button>
+          <button type="button" data-tab="all">Everything <span id="t-all"></span></button>
+        </div>
+        <label class="find"><span class="sr">Find a mod</span><input id="find" type="search" placeholder="Find a mod"></label>
+      </div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr><th scope="col" style="width: 26%">MOD</th><th scope="col" style="width: 9%">ON NEXUS</th><th scope="col" style="width: 11%">GITHUB</th><th scope="col" style="width: 12%">SITE SHOWS</th><th scope="col" style="width: 26%">YOUR CALL</th><th scope="col" style="width: 16%">NOTE ON THE SITE</th></tr>
+      </thead>
+      <tbody id="rows">
+        {rows.map((m) => (
+          <tr data-id={m.id} data-state={m.state}>
+            <th scope="row">
+              <span class="mrow">
+                <span class="shot thumb"><ModPic src={m.image} widths={[144]} sizes="72px" />
+                  <span class="fx" aria-hidden="true"><span class="fx-scan" /><span class="fx-static" /><span class="fx-bw" /></span><span class="fx-crawl" aria-hidden="true" />
+                </span>
+                <span class="mrow__text"><span class="mrow__name">{m.name} <span class="ver">v{m.version}</span></span><button type="button" class="kind hud" title="Switch between script mod and asset only"></button></span>
+              </span>
+            </th>
+            <td><span class="cell"><span>{date(m.updated)}</span><span class="rel hud"></span></span></td>
+            <td><span class="cell"><span class="git"></span><span class="repo hud"></span></span></td>
+            <td><span class="cell"><span class="shows hud"><span class="sq" aria-hidden="true"></span><span class="shows__label"></span></span><span class="why"></span></span></td>
+            <td><span class="calls" role="group" aria-label={`Your call for ${m.name}`}>
+              <button type="button" data-call="auto">AUTO</button><button type="button" data-call="works">WORKS</button><button type="button" data-call="progress">IN PROGRESS</button><button type="button" data-call="needs">NEEDS UPDATE</button>
+            </span></td>
+            <td><input class="note" type="text" maxlength="160" aria-label={`Note for ${m.name}`}></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </section>
+
+  <div class="push">
+    <div class="push__bar crawl" id="pushing" hidden></div>
+    <div class="push__in">
+      <p class="push__n"><b id="pend-n">0</b> <span id="pend-word" class="hud">CHANGES</span></p>
+      <label class="push__msg hud">COMMIT<input id="commit" type="text" maxlength="120"></label>
+      <div class="push__btns">
+        <button id="discard" class="btn btn--line" type="button">Discard</button>
+        <button id="push" class="btn btn--yellow" type="button">Save and publish</button>
+      </div>
+      <p id="push-status" class="push__status hud" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script id="admin-data" type="application/json" set:html={JSON.stringify(boot)} />
+</Base>
+
+<script>
+  import './admin';
+</script>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; min-height: 56px; padding: 8px var(--gutter); background: var(--ink); }
+  .top__mark { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 800; font-size: 17px; letter-spacing: 0.03em; text-decoration: none; }
+  .top__mark > span { width: 10px; height: 22px; background: var(--yellow); }
+  .top__mark b { padding: 2px 7px; background: var(--yellow); color: var(--ink); font-size: 12px; }
+  .top__repo { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 0.14em; color: var(--soft); }
+  .top__site { color: var(--yellow); font-size: 13px; text-decoration: none; padding: 10px 0; }
+
+  .band { background: var(--yellow); color: var(--ink); }
+  .band__in { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; padding: clamp(22px, 2.4vw, 32px) var(--gutter) clamp(28px, 3vw, 40px); }
+  .band__kicker { margin-bottom: 14px; font-size: 13px; letter-spacing: 0.22em; }
+  .lockup { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: clamp(56px, 7vw, 100px); }
+  h1 { font-weight: 800; font-size: 1em; line-height: 0.84; }
+  .lockup :global(.band__tag) { width: 2.9em; margin-top: -0.14em; }
+  .tally { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .tally li { min-width: 104px; padding: 10px 14px; background: var(--ink); border-top: 3px solid var(--st); }
+  .tally b { display: block; font: 700 32px/1 var(--hud); color: var(--st); }
+  .tally .hud { display: block; margin-top: 5px; font-size: 11.5px; letter-spacing: 0.16em; color: #e0e0e0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px; padding: 28px var(--gutter) 0; }
+  .card-box { display: flex; flex-direction: column; gap: 12px; padding: 20px 22px; background: var(--panel); }
+  .card-box h2 { font-size: 14px; letter-spacing: 0.2em; color: var(--soft); }
+  .card-box__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .who { padding: 2px 7px; background: #2e2e2e; color: var(--unk); font-size: 11px; letter-spacing: 0.16em; }
+  .who--patch { background: var(--yellow); color: var(--ink); }
+  .gv { display: flex; align-items: baseline; gap: 12px; }
+  .gv input { width: 4.2em; padding: 0; border: 0; border-bottom: 2px solid #3a3a3a; background: transparent; font: 700 60px/0.9 var(--hud); color: var(--yellow); }
+  .gv input:focus { outline: none; border-bottom-color: var(--yellow); }
+  .gv input.is-bad { border-bottom-color: var(--red); }
+  .gv span { font-size: 13px; color: #bdbdbd; }
+  .builds { margin: 0; padding: 0; list-style: none; }
+  .builds li { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); font-size: 13px; font-weight: 700; }
+  .builds .hud:not(.who) { font-weight: 600; letter-spacing: 0.08em; color: #a8a8a8; }
+  .switch { display: flex; align-items: center; gap: 12px; padding: 10px 0 0; border: 0; background: transparent; text-align: left; }
+  .switch__track { position: relative; flex: 0 0 auto; width: 44px; height: 24px; background: #3a3a3a; }
+  .switch__track span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #bdbdbd; transition: left 0.2s var(--spring); }
+  .switch[aria-checked='true'] .switch__track { background: var(--red); }
+  .switch[aria-checked='true'] .switch__track span { left: 23px; background: #fff; }
+  .switch--go[aria-checked='true'] .switch__track { background: #1f9d55; }
+  .switch__label { display: block; font-weight: 700; font-size: 14px; }
+  .switch__text { display: block; font-size: 12.5px; color: #a8a8a8; }
+  .switch[aria-checked='true'] .switch__text { color: #ff8a9a; }
+  .alert-state { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; letter-spacing: 0.16em; color: #8f8f8f; }
+  .alert-state.is-on { color: var(--red); }
+  .seg { display: flex; padding: 4px; background: var(--well); }
+  .seg button { flex: 1; min-height: 38px; padding: 0 12px; border: 0; background: transparent; color: var(--soft); font-weight: 700; font-size: 12.5px; letter-spacing: 0.06em; white-space: nowrap; }
+  .seg button[aria-pressed='true'] { background: var(--yellow); color: var(--ink); }
+  .small { font-size: 12.5px; line-height: 1.5; color: #a8a8a8; }
+  .small a, .link { color: var(--yellow); }
+  .link { padding: 0; border: 0; background: none; text-decoration: underline; }
+  .field { display: flex; flex-direction: column; gap: 6px; font: 700 12px var(--hud); letter-spacing: 0.16em; color: #a8a8a8; }
+  .field input, .field textarea { min-height: 42px; padding: 10px 12px; border: 0; border-left: 3px solid var(--red); background: var(--well); color: #fff; font: 600 14px/1.5 var(--font); letter-spacing: 0; outline: none; resize: vertical; }
+  .field input:focus-visible, .field textarea:focus-visible { outline: 3px solid var(--yellow); }
+  .field--row { flex-direction: row; align-items: center; gap: 10px; }
+  .field--row input { width: 72px; border-left-color: var(--yellow); }
+  .field--row span { font-family: var(--font); font-weight: 600; font-size: 13px; letter-spacing: 0; color: #cfcfcf; }
+  .sublabel { font-size: 12px; letter-spacing: 0.16em; color: #a8a8a8; }
+  .preview { align-self: flex-start; padding: 10px 14px; border: 1px solid var(--red); font-weight: 700; font-size: 12.5px; text-decoration: none; }
+  .how { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .how li { display: flex; gap: 12px; font-size: 13px; line-height: 1.55; color: #d0d0d0; }
+  .how b { font: 700 22px/1 var(--hud); color: var(--yellow); }
+  .local { margin-top: auto; padding: 10px 12px; background: var(--well); }
+
+  .mods { padding: 32px var(--gutter) 0; }
+  .mods__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .mods__tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mods__tools .seg { max-width: 100%; overflow-x: auto; background: var(--panel); }
+  .find input { width: 170px; min-height: 46px; padding: 0 12px; border: 0; border-left: 3px solid var(--yellow); background: var(--panel); color: #fff; font-size: 14px; outline: none; }
+
+  .tbl { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .tbl thead th { padding: 0 10px 8px; text-align: left; font: 700 12px var(--hud); letter-spacing: 0.18em; color: var(--dim); }
+  .tbl tbody th, .tbl td { padding: 8px 10px; background: var(--panel); border-bottom: 4px solid var(--bg); text-align: left; font-weight: 400; vertical-align: middle; }
+  .tbl tbody th { padding-left: 12px; border-left: 4px solid transparent; }
+  .tbl tr.is-edited th { border-left-color: var(--yellow); }
+  .mrow { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .thumb { flex: 0 0 72px; height: 40px; }
+  .thumb .fx-scan, .thumb .fx-static, .thumb .fx-bw, .thumb .fx-crawl { display: none; }
+  .thumb .fx-crawl { height: 5px; }
+  .thumb .fx-static { opacity: 0.24; }
+  tr[data-state='updated'] .thumb .fx-scan, tr[data-state='unknown'] .thumb .fx-static, tr[data-state='needs'] .thumb .fx-bw, tr[data-state='progress'] .thumb .fx-crawl { display: block; }
+  .mrow__text { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+  .mrow__name { max-width: 100%; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ver { font-size: 14px; }
+  .kind { padding: 0; border: 0; background: none; color: var(--dim); font-size: 11px; letter-spacing: 0.16em; text-decoration: underline dotted; }
+  .kind:hover { color: var(--yellow); }
+  .cell { display: flex; flex-direction: column; gap: 2px; }
+  .rel, .repo { font-size: 11px; letter-spacing: 0.12em; color: #8f8f8f; }
+  .rel.is-after { color: var(--cyan); }
+  .git.is-work { color: var(--yellow); font-weight: 700; }
+  .shows { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: 0.14em; color: var(--st); }
+  .sq { width: 8px; height: 8px; background: var(--st); }
+  .why { font-size: 11.5px; color: #8f8f8f; }
+  .calls { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; background: var(--well); }
+  .calls button { flex: 1 1 auto; min-height: 34px; padding: 0 6px; border: 0; background: transparent; color: #bdbdbd; font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; }
+  .calls button:hover { color: #fff; }
+  .calls [data-call='auto'][aria-pressed='true'] { background: #3a3a3a; color: #fff; }
+  .calls [data-call='works'][aria-pressed='true'] { background: var(--cyan); color: var(--ink); }
+  .calls [data-call='progress'][aria-pressed='true'] { background: var(--yellow); color: var(--ink); }
+  .calls [data-call='needs'][aria-pressed='true'] { background: var(--red); color: #fff; }
+  .note { width: 100%; min-height: 38px; padding: 0 10px; border: 0; border-bottom: 2px solid #2e2e2e; background: var(--well); color: #fff; font-size: 13px; outline: none; }
+  .note:focus-visible { outline: 3px solid var(--yellow); }
+  tr[data-call='needs'] .note { border-bottom-color: var(--red); }
+
+  .push { position: sticky; bottom: 0; z-index: 10; margin-top: 28px; background: var(--ink); border-top: 4px solid var(--yellow); }
+  .push__bar { position: relative; height: 4px; margin-top: -4px; background-image: var(--stripe-y); background-size: var(--stripe-size); animation: cx-push 2.6s cubic-bezier(0.4, 0, 0.2, 1) both; }
+  .push__in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding: 14px var(--gutter) 16px; }
+  .push__n { font: 700 30px/1 var(--hud); color: #5e5e5e; }
+  .push__n.is-dirty { color: var(--yellow); }
+  .push__n .hud { font-size: 13px; letter-spacing: 0.18em; }
+  .push__msg { flex: 1 1 320px; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: 0.16em; color: var(--dim); }
+  .push__msg input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 0; background: var(--panel); color: #fff; font: 500 14px var(--font); letter-spacing: 0; outline: none; }
+  .push__btns { display: flex; gap: 8px; }
+  .push__btns .btn { min-height: 46px; }
+  .push__btns .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .push__status { flex: 1 1 100%; font-weight: 600; font-size: 13px; letter-spacing: 0.12em; color: #8f8f8f; }
+  .push__status.is-ok { color: var(--cyan); }
+  .push__status.is-bad { color: var(--red-text); }
+
+  @media (max-width: 1000px) {
+    .tbl thead { display: none; }
+    .tbl, .tbl tbody, .tbl tr, .tbl th, .tbl td { display: block; width: 100%; }
+    .tbl tr { margin-bottom: 10px; background: var(--panel); border-left: 4px solid transparent; }
+    .tbl tr.is-edited { border-left-color: var(--yellow); }
+    .tbl tbody th, .tbl td { border: 0; padding: 6px 12px; }
+    .tbl tbody th { padding-top: 12px; }
+    .tbl td:last-child { padding-bottom: 12px; }
+    .calls { display: grid; grid-template-columns: 1fr 1fr; }
+    .calls button { min-height: 40px; }
+  }
+</style>

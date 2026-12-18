@@ -1,0 +1,118 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import ModPic from '../components/ModPic.astro';
+import StatusFx from '../components/StatusFx.astro';
+import { game, loadouts, tagFor } from '../lib/data';
+import { STATES } from '../lib/status';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+const ready = (l: (typeof loadouts)[number]) =>
+  l.broken ? { text: `${l.broken} ${l.broken > 1 ? 'MODS NEED' : 'MOD NEEDS'} AN UPDATE FOR ${game.version}`, state: 'needs' }
+  : l.unsure ? { text: `${l.unsure} ${l.unsure > 1 ? 'MODS' : 'MOD'} NOT CONFIRMED ON ${game.version} YET`, state: 'unknown' }
+  : { text: `EVERYTHING HERE WORKS ON ${game.version}`, state: 'updated' };
+---
+<Base title="Loadouts // CyanideX" description="Setups built from CyanideX mods, in install order with the frameworks they need." active="loadouts">
+  <Band label="Loadouts" kicker={`${loadouts.length} SETUPS // ORDER WORKED OUT FROM NEXUS REQUIREMENTS`} tagline="built-to-stack" taglineLabel="built to stack" banner="PICK A SETUP, GET THE LIST">
+    LOADOUTS
+  </Band>
+
+  <div class="wrap picks">
+    <div class="picks__grid" role="group" aria-label="Loadouts">
+      {loadouts.map((l, i) => (
+        <button type="button" class="pick card cut" data-lo={l.key} data-title={l.title.toUpperCase()} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="pick__stack" aria-hidden="true">{l.images.map((src) => <ModPic src={src} widths={[280]} sizes="132px" />)}</span>
+          <span class="pick__title">{l.title}</span>
+          <span class="pick__meta hud">{l.mods.length} MODS // {l.ext.length} REQUIREMENTS</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {loadouts.map((l, i) => {
+    const r = ready(l);
+    return (
+      <div class="wrap setup" data-lo={l.key} hidden={i > 0 ? true : undefined}>
+        <section class="setup__main" aria-labelledby={`order-${l.key}`}>
+          <div class="setup__head">
+            <h2 id={`order-${l.key}`} class="h2">Install order <span class="setup__name hud">// {l.title}</span></h2>
+            <p class="setup__ready hud" data-state={r.state}><span aria-hidden="true"></span>{r.text}</p>
+            <button type="button" class="btn btn--yellow sum__copy" data-copy={l.mods.map(({ mod }) => `${mod.name}: ${mod.url}`).join('\n')}>Copy the list</button>
+          </div>
+          <ol class="steps">
+            <li class="step step--fw rise">
+              <span class="step__n">01</span>
+              <div class="step__fw">
+                <p>Requirements first</p>
+                {l.ext.length ? <p class="tags">{l.ext.map((e) => <span>{e}</span>)}</p> : <p class="muted">Nothing else needed. These are drag and drop.</p>}
+              </div>
+            </li>
+            {l.mods.map(({ mod: m, after }, j) => (
+              <li class="step rise" data-state={m.state} style={`animation-delay: ${(j + 1) * 70}ms`}>
+                <span class="step__n">{pad(j + 2)}</span>
+                <span class="shot step__shot">
+                  <ModPic src={m.image} widths={[200]} sizes="96px" />
+                  <StatusFx state={m.state} delay={`${(j + 1) * 70}ms`} lite />
+                </span>
+                <span class="step__text">
+                  <span class="step__name">{m.name} <span class="ver">v{m.version}</span></span>
+                  <span class="step__meta"><span class="step__state">{tagFor(m) || STATES[m.state].tag}</span>{after.length > 0 && <span>AFTER {after.join(', ').toUpperCase()}</span>}</span>
+                </span>
+                <a class="step__go" href={m.url} aria-label={`Open ${m.name} on Nexus`}>Nexus
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path></svg>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    );
+  })}
+</Base>
+
+<script>
+  import '../scripts/loadouts';
+</script>
+
+<style>
+  .setup__head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+  .setup__head .h2 { margin-right: auto; }
+  .setup__ready { display: flex; align-items: center; gap: 9px; font-size: 14px; letter-spacing: 0.14em; color: var(--st); }
+  .setup__ready span { width: 9px; height: 9px; background: var(--st); }
+  .sum__copy { min-height: 44px; border: 0; font-size: 13px; }
+
+  .picks { padding-top: var(--below-band); }
+  .picks__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 14px; }
+  .pick { --cut: 18px; display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 0; background: var(--panel); color: var(--text); text-align: left; transition: background-color 0.2s; }
+  .pick[aria-pressed='true'] { background: var(--yellow); color: var(--ink); }
+  .pick__stack { position: relative; display: block; height: 104px; }
+  .pick__stack :global(picture) { position: absolute; left: 50%; top: 50%; width: 132px; height: 74px; border: 2px solid var(--bg); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); transform: translate(-50%, -50%) translate(var(--x), var(--y)) rotate(var(--r)); transition: transform 0.45s var(--spring); }
+  .pick[aria-pressed='true'] .pick__stack :global(picture) { border-color: var(--ink); }
+  .pick__stack :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .pick__stack :global(picture:nth-child(1)) { --x: -12px; --y: 4px; --r: -8deg; }
+  .pick__stack :global(picture:nth-child(2)) { --x: 0px; --y: 0px; --r: 0deg; }
+  .pick__stack :global(picture:nth-child(3)) { --x: 12px; --y: -4px; --r: 8deg; }
+  .pick:hover .pick__stack :global(picture:nth-child(1)), .pick:focus-visible .pick__stack :global(picture:nth-child(1)) { --x: -46px; --y: 4px; --r: -14deg; }
+  .pick:hover .pick__stack :global(picture:nth-child(2)), .pick:focus-visible .pick__stack :global(picture:nth-child(2)) { --y: -10px; }
+  .pick:hover .pick__stack :global(picture:nth-child(3)), .pick:focus-visible .pick__stack :global(picture:nth-child(3)) { --x: 46px; --y: 4px; --r: 14deg; }
+  .pick__title { font-weight: 700; font-size: 15px; text-transform: uppercase; }
+  .pick__meta { font-size: 13px; letter-spacing: 0.14em; opacity: 0.8; }
+
+  .setup { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding-top: 32px; padding-bottom: clamp(56px, 6vw, 88px); }
+  .setup__main { flex: 999 1 560px; min-width: 0; }
+  .setup__name { font-size: 15px; letter-spacing: 0.16em; color: #bdbdbd; }
+  .steps { margin-top: 16px; }
+  .step--fw { align-items: flex-start; padding: 16px; border-left-color: var(--yellow); }
+  .step__fw { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .step__fw > p:first-child { margin-top: 2px; font-weight: 700; font-size: 15px; }
+  .muted { font-size: 13px; color: #a3a3a3; }
+  .step__shot { flex: 0 0 96px; height: 54px; }
+  .step__go { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.2); font-weight: 700; font-size: 13px; text-decoration: none; }
+  .step__go:hover { border-color: var(--yellow); color: var(--yellow); }
+
+
+  @media (max-width: 600px) {
+    .step { flex-wrap: wrap; }
+    .step__go { margin-left: 46px; }
+  }
+</style>

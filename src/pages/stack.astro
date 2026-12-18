@@ -1,0 +1,117 @@
+---
+import Base from '../layouts/Base.astro';
+import Band from '../components/Band.astro';
+import { conflicts, game, mods, tagFor } from '../lib/data';
+import { STATES } from '../lib/status';
+
+const boot = {
+  ...conflicts,
+  version: game.version,
+  states: STATES,
+  frameworks: Object.fromEntries(game.frameworks.map((f) => [f.name, { version: f.version, fresh: f.fresh }])),
+  mods: Object.fromEntries(mods.map((m) => [m.id, { name: m.name, version: m.version, url: m.url, state: m.state, tag: tagFor(m) || STATES[m.state].tag, own: m.own, ext: m.ext, updated: m.updated }]))
+};
+const mine = conflicts.picks.filter((p) => p.base);
+const more = conflicts.picks.filter((p) => !p.base);
+---
+<Base title="My stack // CyanideX" description="Tick the Cyberpunk 2077 mods you run: see what conflicts, what to install first and what works on the current patch." active="stack">
+  <Band label="My stack" kicker="TICK YOUR MODS // SAVED IN THIS BROWSER" tagline="keep-it-preem" taglineLabel="keep it preem" banner="CONFLICTS, ORDER AND STATUS">
+    MY STACK
+  </Band>
+
+  <div class="wrap shared" id="shared" hidden>
+    <p>This is a list someone shared with you.</p>
+    <button id="adopt" class="btn btn--yellow" type="button">Use it as my stack</button>
+    <a class="btn btn--line" href="./">Back to mine</a>
+  </div>
+
+  <div class="wrap stack">
+    <section class="pick" aria-labelledby="pick-h">
+      <div class="pick__head">
+        <h2 id="pick-h" class="h2">Your mods</h2>
+        <p class="hud"><span id="count">0</span> PICKED</p>
+      </div>
+      <label class="search"><span class="sr">Find a mod</span><input id="find" type="search" placeholder="Find a mod" autocomplete="off"></label>
+      <div class="chips" id="mine">
+        {mine.map((p) => <button type="button" class="chip" data-key={p.key} data-find={p.name.toLowerCase()} aria-pressed="false">{p.name}</button>)}
+      </div>
+      <p class="pick__label hud">SINGLE FILES AND OTHER AUTHORS' MODS</p>
+      <p id="more-hint" class="muted">Search to add any of the {more.length} others Conflict Begone knows about.</p>
+      <div class="chips" id="more">
+        {more.map((p) => <button type="button" class="chip chip--more" data-key={p.key} data-find={p.name.toLowerCase()} aria-pressed="false" hidden>{p.name}</button>)}
+      </div>
+      <div class="pick__acts">
+        <button id="clear" class="btn btn--line" type="button">Clear</button>
+        <button id="share" class="btn btn--line" type="button">Copy link to this list</button>
+      </div>
+    </section>
+
+    <section class="out" aria-label="Your stack" aria-live="polite">
+      <p id="empty" class="out__empty">Pick the mods you run. Conflicts, install order and patch status show up here.</p>
+      <div id="verdict" class="verdict" hidden></div>
+      <div id="clashes" class="cards"></div>
+      <section id="status" class="block" aria-labelledby="status-h" hidden>
+        <h2 id="status-h" class="h2">On {game.version}</h2>
+        <ul id="status-list" class="status"></ul>
+      </section>
+      <section id="order" class="block" aria-labelledby="order-h" hidden>
+        <div class="block__head">
+          <h2 id="order-h" class="h2">Install order</h2>
+          <button id="copy" class="btn btn--yellow" type="button">Copy the list</button>
+        </div>
+        <ol id="steps" class="steps"></ol>
+      </section>
+    </section>
+  </div>
+
+  <script id="stack-data" type="application/json" set:html={JSON.stringify(boot)} />
+</Base>
+
+<script>
+  import '../scripts/stack';
+</script>
+
+<style>
+  .shared { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-top: var(--below-band); }
+  .shared p { margin-right: auto; font-weight: 700; }
+  .stack { display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start; padding-top: var(--below-band); padding-bottom: clamp(56px, 6vw, 88px); }
+  .pick { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .pick__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pick__head .hud { font-size: 14px; letter-spacing: 0.16em; color: var(--muted); }
+  .pick__label { margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip--more { font-weight: 600; }
+  .muted { font-size: 13px; color: var(--muted); }
+  .pick__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .pick__acts .btn { min-height: 44px; font-size: 13px; }
+
+  .out { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+  .out__empty { padding: 28px 24px; border: 2px dashed #3a3a3a; color: var(--muted); }
+</style>
+
+<style is:global>
+  /* The script builds these, so scoped styles would miss them */
+  .out .verdict { position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px; padding: 20px 22px; background: var(--cyan); color: var(--ink); }
+  .out .verdict b { font: 700 64px/0.8 var(--hud); }
+  .out .verdict span { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+  .out .verdict strong { font-weight: 800; font-size: 22px; line-height: 1; text-transform: uppercase; }
+  .out .verdict[data-bad] { background: #b3142e; color: #fff; }
+  .out .verdict > * { position: relative; }
+  .out .cards { display: flex; flex-direction: column; gap: 10px; }
+  .out .clash { display: flex; flex-direction: column; gap: 10px; padding: 18px 20px; background: var(--panel); border-left: 6px solid var(--red); }
+  .out .clash__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font: 700 15px var(--hud); letter-spacing: 0.18em; text-transform: uppercase; color: var(--red-text); }
+  .out .clash__head span { padding: 2px 8px; background: var(--red); color: var(--ink); font-size: 12px; }
+  .out .clash .tags > span { background: #2a0e14; color: #fff; font-size: 14px; }
+  .out .clash p { font-size: 14px; line-height: 1.5; color: var(--soft); }
+  .out .clash b { color: var(--yellow); }
+
+  .out .block { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+  .out .block__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .out .block__head .btn { min-height: 44px; font-size: 13px; }
+  .out .status { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .out .status li { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: var(--panel); border-left: 4px solid var(--st); }
+  .out .status b { font: 700 28px/1 var(--hud); }
+  .out .status span { font-size: 13px; color: var(--soft); }
+  .out .step .tags > span[data-state] { border-left: 3px solid var(--st); }
+  .out .step__add { padding: 2px 8px; border: 1px solid var(--yellow); background: transparent; color: var(--yellow); font: 700 12px var(--hud); letter-spacing: 0.12em; }
+</style>

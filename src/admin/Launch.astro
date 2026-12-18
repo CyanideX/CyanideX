@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Tagline from '../components/Tagline.astro';
+import { ADMIN_URL } from './port.mjs';
+---
+<Base title="Admin // CyanideX" noindex bare>
+  <section class="launch on-yellow">
+    <p class="hud">RUNS ON YOUR PC // NOBODY ELSE CAN REACH IT</p>
+    <div class="lockup">
+      <h1>ADMIN</h1>
+      <Tagline name="keep-it-preem" label="keep it preem" class="launch__tag" />
+    </div>
+    <a class="btn btn--ink launch__go" href={ADMIN_URL}>Open the admin</a>
+    <p class="launch__help">Nothing loads? Start it first: double-click <b>Admin.cmd</b> in your CyanideX folder. It opens the admin by itself, then this button works too.</p>
+    <span class="launch__stripe" aria-hidden="true"></span>
+  </section>
+</Base>
+
+<style>
+  .launch { position: relative; flex: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; padding: 64px var(--gutter) 96px; background: var(--yellow); color: var(--ink); }
+  .launch .hud { font-size: 13px; letter-spacing: 0.22em; }
+  .lockup { display: inline-flex; flex-direction: column; align-items: flex-end; font-size: clamp(56px, 9vw, 120px); }
+  h1 { font-weight: 800; font-size: 1em; line-height: 0.84; }
+  .lockup :global(.launch__tag) { width: 2.9em; margin-top: -0.14em; }
+  .launch__go { margin-top: 8px; }
+  .launch__help { max-width: 460px; font-size: 15px; line-height: 1.6; }
+  .launch__stripe { position: absolute; inset: auto 0 0; height: 18px; background-image: var(--stripe); background-size: var(--stripe-size); }
+</style>

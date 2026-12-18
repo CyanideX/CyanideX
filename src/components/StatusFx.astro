@@ -1,0 +1,25 @@
+---
+import type { State } from '../lib/status';
+
+interface Props {
+  state: State;
+  tag?: string;
+  delay?: string;
+  /** Spreads a grid of these across the loop so they don't all flicker at once. Wins over delay */
+  seed?: number;
+  /** Small thumbnails: fewer layers, no tag */
+  lite?: boolean;
+}
+// Same length as cx-flick and cx-tear in global.css
+const CYCLE = 4.6;
+const { state, tag, seed, lite } = Astro.props;
+const delay = seed === undefined ? Astro.props.delay ?? '0s' : `-${(((seed * 0.618) % 1) * CYCLE).toFixed(2)}s`;
+const lag = `animation-delay: ${delay}`;
+---
+{state === 'updated' && !lite && <span class="fx" aria-hidden="true"><span class="fx-scan" style={lag} /></span>}
+{state === 'progress' && <span class:list={['fx-crawl', lite && 'fx-crawl--thin']} aria-hidden="true" />}
+{state === 'unknown' && <span class:list={['fx', lite && 'fx--lite']} aria-hidden="true"><span class="fx-static" /></span>}
+{state === 'needs' && (
+  <span class="fx" aria-hidden="true">{!lite && <span class="fx-tint" />}<span class="fx-bw" style={lag} />{!lite && <span class="fx-tear" style={lag} />}</span>
+)}
+{tag && !lite && <span class="fx-tag">{state === 'updated' && <span class="dot ping" />}{tag}</span>}

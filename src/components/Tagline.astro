@@ -1,0 +1,14 @@
+---
+const svgs = import.meta.glob<string>('../assets/taglines/*.svg', { query: '?raw', import: 'default', eager: true });
+
+interface Props {
+  name: string;
+  label: string;
+  class?: string;
+  style?: string;
+}
+const { name, label, class: cls, style } = Astro.props;
+const svg = svgs[`../assets/taglines/${name}.svg`];
+if (!svg) throw new Error(`No tagline "${name}". Run python scripts/taglines.py`);
+---
+<span class:list={['tagline', cls]} style={style} role="img" aria-label={label} set:html={svg} />

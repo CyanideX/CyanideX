@@ -1,0 +1,34 @@
+---
+// Pennant's version plate, sized in the title's em so it follows the title anywhere.
+// All lengths are thousandths of an em: Montserrat caps are 700 tall, Rajdhani caps are 643 per 1000.
+interface Props {
+  text: string;
+}
+const { text } = Astro.props;
+
+// Rajdhani Bold advance widths per 1000 em. Anything missing counts as a digit
+const ADVANCE: Record<string, number> = {
+  '0': 536, '1': 334, '2': 493, '3': 509, '4': 541, '5': 506, '6': 525, '7': 431, '8': 542, '9': 525, '.': 204, '-': 312,
+  a: 518, b: 526, c: 411, d: 526, e: 494, f: 354, g: 519, h: 523, i: 247, j: 247, k: 472, l: 247, m: 798,
+  n: 523, o: 509, p: 526, q: 518, r: 349, s: 438, t: 353, u: 523, v: 468, w: 696, x: 462, y: 471, z: 449
+};
+const CAP = 700;
+const size = (0.64 * CAP * 1000) / 643;
+const ink = ([...text.toLowerCase()].reduce((w, c) => w + (ADVANCE[c] ?? 520), 0) * size) / 1000;
+const w = Math.round(Math.max(1.56 * CAP, ink + 0.4 * CAP));
+const cut = Math.round(0.17 * CAP);
+const baseline = Math.round(CAP / 2 + (0.64 * CAP) / 2);
+const id = `plate-${text.replace(/[^\w]/g, '')}`;
+---
+<svg class="plate" viewBox={`0 0 ${w} ${CAP}`} style={`width: ${w / 1000}em`} aria-hidden="true">
+  <mask id={id}>
+    <rect width={w} height={CAP} fill="#fff" />
+    <text x={w / 2} y={baseline} text-anchor="middle" font-family="Rajdhani, sans-serif" font-weight="700" font-size={Math.round(size)} fill="#000">{text}</text>
+  </mask>
+  <path d={`M0 0H${w - cut}L${w} ${cut}V${CAP}H0Z`} fill="currentColor" mask={`url(#${id})`} />
+</svg>
+<span class="sr">{text}</span>
+
+<style>
+  .plate { display: inline-block; height: 0.7em; margin-left: 0.042em; vertical-align: baseline; overflow: visible; }
+</style>

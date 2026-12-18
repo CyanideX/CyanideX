@@ -1,0 +1,60 @@
+---
+import Tagline from './Tagline.astro';
+
+interface Props {
+  label: string;
+  kicker: string;
+  tagline: string;
+  taglineLabel: string;
+  banner: string;
+  theme?: 'hazard' | 'wall';
+}
+const { label, kicker, tagline, taglineLabel, banner, theme = 'hazard' } = Astro.props;
+const wall = theme === 'wall';
+---
+<section class:list={['band', wall ? 'band--wall' : 'on-yellow']} aria-label={label}>
+  {wall && (
+    <>
+      <span class="scanlines band__lines" aria-hidden="true"></span>
+      <span class="fx-bw band__bw" aria-hidden="true"></span>
+      <span class="fx-tear band__tear" aria-hidden="true"></span>
+    </>
+  )}
+  <div class="band__text">
+    <p class="band__kicker hud">{kicker}</p>
+    <div class="band__block">
+    <div class="band__lockup">
+      <h1><slot /></h1>
+      <Tagline name={tagline} label={taglineLabel} class="band__tag" />
+    </div>
+    <p class="band__banner">{banner}</p>
+    </div>
+  </div>
+  <div class="band__stripe" aria-hidden="true"></div>
+</section>
+
+<style>
+  /* --shift lines the text up with .wrap content once the window is wider than --max */
+  .band { --shift: max(0px, (100cqw - var(--max)) / 2); container-type: inline-size; position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--yellow); color: var(--ink); }
+  .band__text { position: relative; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(28px, 3vw, 40px) 0 clamp(36px, 3.6vw, 48px) var(--shift); }
+  .band__kicker { margin: 0 0 clamp(14px, 2vw, 24px) var(--gutter); font-size: clamp(12px, 1vw, 14px); letter-spacing: 0.22em; }
+  .band__block { display: flex; flex-direction: column; }
+  .band__lockup { display: flex; flex-direction: column; align-items: flex-end; margin-left: calc(var(--gutter) - 3px); font-size: clamp(54px, 7.4vw, 108px); }
+  h1 { font-weight: 800; font-size: 1em; line-height: 0.84; text-transform: uppercase; white-space: nowrap; }
+  /* Fixed slot, as tall as the tallest tagline, so the banner sits at the same height on every page */
+  .band__lockup :global(.band__tag) { width: 2.9em; height: 0.89em; margin-top: -0.14em; }
+  /* Zero width so only the title sets how wide the bar is */
+  .band__banner { width: 0; min-width: calc(100% + var(--shift)); margin: clamp(8px, 1vw, 14px) 0 0 calc(-1 * var(--shift)); padding: clamp(13px, 1.4vw, 19px) 12px clamp(13px, 1.4vw, 19px) calc(12px + var(--shift)); text-align: center; background: var(--ink); color: var(--yellow); font-weight: 800; font-size: clamp(14px, 1.7vw, 24px); letter-spacing: 0.05em; }
+  .band__stripe { position: relative; height: 12px; background-image: var(--stripe); background-size: var(--stripe-size); }
+
+  .band--wall { background: linear-gradient(160deg, #2e1118 0%, #180b15 50%, #0a0812 100%); color: #fff; }
+  .band__lines { background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.35) 0 1px, rgba(0, 0, 0, 0) 1px 3px); }
+  .band__bw { background: repeating-linear-gradient(180deg, rgba(6, 0, 3, 0.9) 0 4px, rgba(214, 22, 52, 0.35) 4px 6px); animation-duration: 7s; }
+  .band__tear { animation-duration: 7s; }
+  .band--wall .band__banner { background: #fff; color: var(--ink); }
+  .band--wall .band__stripe { background-image: linear-gradient(-45deg, var(--red) 25%, var(--ink) 25% 50%, var(--red) 50% 75%, var(--ink) 75%); }
+
+  @media (max-width: 860px) {
+    .band__lockup { font-size: min(14.6vw, 58px); }
+  }
+</style>

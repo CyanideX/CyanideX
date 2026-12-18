@@ -1,0 +1,203 @@
+{
+  "nexusMember": "theCyanideX",
+  "nexusUploaderId": 24735399,
+  "socials": [
+    {
+      "label": "Nexus Mods",
+      "url": "https://www.nexusmods.com/profile/theCyanideX/mods"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/CyanideX"
+    }
+  ],
+  "frameworks": [
+    {
+      "id": 107,
+      "name": "Cyber Engine Tweaks",
+      "short": "CET"
+    },
+    {
+      "id": 1511,
+      "name": "redscript"
+    },
+    {
+      "id": 2380,
+      "name": "RED4ext"
+    },
+    {
+      "id": 7780,
+      "name": "Codeware"
+    },
+    {
+      "id": 4197,
+      "name": "TweakXL"
+    },
+    {
+      "id": 4198,
+      "name": "ArchiveXL"
+    },
+    {
+      "id": 3518,
+      "name": "Native Settings UI"
+    },
+    {
+      "id": 4885,
+      "name": "Mod Settings"
+    },
+    {
+      "id": 14935,
+      "name": "HUD Painter"
+    },
+    {
+      "id": 18448,
+      "name": "CET Window Manager"
+    }
+  ],
+  "conflicts": {
+    "file": "../ConflictBegone/conflicts/cyanidex.json",
+    "groups": {
+      "env": {
+        "label": "Weather and lighting",
+        "why": "These replace the game's ENV: weather, light and fog. Only one of them can win.",
+        "fix": "Keep one. ENV Tuner works alongside Nova City."
+      },
+      "lut": {
+        "label": "Color grading",
+        "why": "LUTs replace the same color grading, so only one shows.",
+        "fix": "Keep one, or use LUT Switcher 3 to flip between them in game."
+      },
+      "rain": {
+        "label": "Rain",
+        "why": "These replace the same rain effects."
+      },
+      "density": {
+        "label": "Crowds and traffic",
+        "why": "These all set how many people and cars spawn."
+      },
+      "scanner": {
+        "label": "Scanner",
+        "why": "These restyle the same scanner."
+      },
+      "preemhair": {
+        "label": "Preem Hair add-ons",
+        "why": "Each one recolors the same hair."
+      },
+      "windbegone": {
+        "label": "Wind Begone",
+        "why": "Two versions of the same mod."
+      },
+      "ads": {
+        "label": "Ads",
+        "why": "These replace the same ads."
+      }
+    }
+  },
+  "hidden": [
+    {
+      "id": 30296,
+      "name": "XUtils",
+      "version": "1.0.5"
+    },
+    {
+      "id": 30297,
+      "name": "Garage",
+      "version": "1.0.4"
+    }
+  ],
+  "upcoming": [
+    {
+      "key": "drone",
+      "name": "Drone",
+      "line": "Free fly around Night City, with FPV drone flying built in."
+    },
+    {
+      "key": "focus",
+      "name": "Focus",
+      "line": "A real lens for V. Whatever you look at is sharp, everything else blurs by distance."
+    },
+    {
+      "key": "echo",
+      "name": "Echo",
+      "line": "Cinematic camera paths and target tracking for your shots."
+    },
+    {
+      "key": "phase",
+      "name": "Phase",
+      "line": "A time and weather panel. Switch or lock the weather, toggle environment effects, and set the time or how fast it runs."
+    },
+    {
+      "key": "weather-manager",
+      "name": "Weather Manager",
+      "line": "Total weather control, with your own weather patterns."
+    },
+    {
+      "key": "xos",
+      "name": "XOS",
+      "line": "Total control for Window Utils and Window Switcher."
+    }
+  ],
+  "loadouts": [
+    {
+      "key": "weather",
+      "title": "Night City weather",
+      "mods": [
+        12490,
+        20808,
+        34592,
+        18027,
+        37031,
+        21912
+      ]
+    },
+    {
+      "key": "clean",
+      "title": "Clean screen",
+      "mods": [
+        8105,
+        9209,
+        10021,
+        14932,
+        8131,
+        9065,
+        12269,
+        8144
+      ]
+    },
+    {
+      "key": "color",
+      "title": "Color and grading",
+      "mods": [
+        16310,
+        11622,
+        33192,
+        29837,
+        12694
+      ]
+    },
+    {
+      "key": "tools",
+      "title": "Tools and UI",
+      "mods": [
+        34933,
+        26589,
+        30005,
+        36560,
+        23079,
+        21912
+      ]
+    },
+    {
+      "key": "drive",
+      "title": "Behind the wheel",
+      "mods": [
+        31684,
+        34858,
+        15725,
+        29190,
+        28669,
+        22340
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/montserrat/index.css';
+import '@fontsource/rajdhani/latin-600.css';
+import '@fontsource/rajdhani/latin-700.css';
+import '../styles/global.css';
+import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
+import rajdhani from '@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2?url';
+import { getImage } from 'astro:assets';
+import hero from '../assets/hero-street.jpg';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { href, type PageKey } from '../lib/data';
+
+interface Props {
+  title: string;
+  description?: string;
+  active?: PageKey;
+  tone?: 'yellow' | 'overlay' | 'dark';
+  ribbon?: boolean;
+  noindex?: boolean;
+  bare?: boolean;
+}
+const { title, description = 'Cyberpunk 2077 mods by CyanideX: versions, patch status, requirements and setups.', active, tone, ribbon, noindex, bare } = Astro.props;
+const share = await getImage({ src: hero, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#febf18">
+  {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
+  <link rel="icon" href={href('favicon.svg')} type="image/svg+xml">
+  <link rel="preload" href={montserrat} as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href={rajdhani} as="font" type="font/woff2" crossorigin>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={new URL(share.src, Astro.site)}>
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {!bare && <Nav active={active} tone={tone} ribbon={ribbon} />}
+  <main id="main"><slot /></main>
+  {!bare && <Footer />}
+  <script>
+    import '../scripts/fx';
+    import '../scripts/visit';
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+---
+import { alert, date, game, href, PAGES, site, stats, status, type PageKey } from '../lib/data';
+
+interface Props {
+  active?: PageKey;
+  tone?: 'yellow' | 'overlay' | 'dark';
+  ribbon?: boolean;
+}
+const { active, tone = 'yellow', ribbon = alert.on } = Astro.props;
+const links = [{ key: 'home', label: 'Home', to: '' }, ...PAGES];
+const patches = game.builds.slice(0, 6).map((b, i) => ({
+  ...b,
+  label: b.name === b.version ? b.version : `${b.version} fix`,
+  what: i === 0 && game.unchecked ? 'NOT CHECKED YET' : b.kind === 'patch' ? 'NEW PATCH' : status.breaking.includes(b.name) ? 'BREAKING HOTFIX' : 'HOTFIX'
+}));
+---
+<header class:list={['nav', `nav--${tone}`]}>
+  <div class="nav__bar">
+    <a class="nav__mark" href={href()}><span class="nav__tab" aria-hidden="true"></span>CYANIDEX</a>
+    <div class="nav__right">
+    <nav class="nav__links" aria-label="Main">
+      {PAGES.map((l) => l.key !== 'patch' ? (
+        <a href={href(l.to)} aria-current={l.key === active ? 'page' : undefined}>{l.label}</a>
+      ) : (
+        <span class="nav__patch">
+          <a href={href(l.to)} aria-current={l.key === active ? 'page' : undefined} aria-describedby="patches">
+            <span class:list={['dot', tone === 'dark' ? 'ping--red ping' : 'ping ping--ink']} aria-hidden="true" />
+            {l.label}
+          </a>
+          <div id="patches" class="patches" role="tooltip">
+            <p class="patches__head hud">GAME PATCHES</p>
+            <ul>
+              {patches.map((b) => (
+                <li class:list={[b === patches[0] && 'is-now', b.name === game.base.name && 'is-base']}>
+                  <span class="patches__v">{b.label}</span>
+                  <span class="hud">{date(b.date).toUpperCase()}</span>
+                  <span class="patches__what hud">{b.what}</span>
+                </li>
+              ))}
+            </ul>
+            <p class="patches__foot">Statuses count from {game.base.version}, {date(game.base.date)}.</p>
+          </div>
+        </span>
+      ))}
+    </nav>
+    <div class="nav__out">
+      <a class="nav__gh" href="https://github.com/CyanideX" aria-label="GitHub">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>
+      </a>
+      <a class="nav__nexus" href={`https://www.nexusmods.com/profile/${site.nexusMember}/mods`}>NEXUS
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4 10 14"></path></svg>
+      </a>
+    </div>
+    </div>
+    <button class="nav__burger" type="button" popovertarget="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+
+  {ribbon && (
+    <a class="ribbon hud" href={href('patch/#alert')}>
+      <span class="fx-bw" aria-hidden="true"></span>
+      <span class="dot ping ping--red" aria-hidden="true"></span>
+      <span class="ribbon__text"><span class="ribbon__lead">PATCH {game.version} ALERT</span> // {alert.line}</span>
+      <span class="ribbon__go">DETAILS</span>
+    </a>
+  )}
+
+  <div id="menu" class="menu on-yellow" popover>
+    <div class="menu__top">
+      <span class="nav__mark"><span class="nav__tab" aria-hidden="true"></span>CYANIDEX</span>
+      <button class="menu__close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </div>
+    <nav class="menu__links" aria-label="Main">
+      {links.map((l, i) => (
+        <a href={href(l.to)} aria-current={l.key === active ? 'page' : undefined} style={`animation-delay: ${i * 70}ms`}>
+          <span class="hud">0{i + 1}</span><span class="menu__label">{l.label}</span>
+        </a>
+      ))}
+    </nav>
+    <p class="menu__banner">{stats.count} MODS // GAME {game.version}</p>
+    <p class="menu__social">{site.socials.map((s) => <a href={s.url}>{s.label}</a>)}</p>
+    <span class="menu__stripe crawl" aria-hidden="true"></span>
+  </div>
+</header>
+
+<style>
+  .nav { position: relative; z-index: 30; color: var(--ink); }
+  .nav--overlay { position: absolute; inset: 0 0 auto; }
+  .nav__bar { display: flex; align-items: center; gap: 16px; height: 72px; padding-inline: var(--gutter); background: var(--yellow); }
+  .nav--overlay .nav__bar { background: transparent; }
+  .nav--dark { color: #fff; }
+  .nav--dark .nav__bar { background: linear-gradient(180deg, rgba(10, 2, 8, 0.75), rgba(10, 2, 8, 0)); }
+
+  .nav__mark { display: flex; align-items: center; gap: 10px; margin-right: auto; font-weight: 800; font-size: 20px; letter-spacing: 0.03em; text-decoration: none; }
+  .nav__tab { width: 12px; height: 26px; background: var(--ink); }
+  .nav--overlay .nav__bar > .nav__mark, .nav--dark .nav__mark { color: #fff; }
+  .nav--overlay .nav__tab, .nav--dark .nav__tab { background: var(--yellow); }
+
+  .nav__right { display: flex; align-self: stretch; align-items: center; gap: 16px; }
+  /* Over the hero the links can end up on the photo when the window narrows. The yellow block keeps them readable */
+  .nav--overlay .nav__right { position: relative; isolation: isolate; padding-left: 24px; }
+  /* On its own layer, a clip-path on .nav__right would cut off the patch card */
+  .nav--overlay .nav__right::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--yellow); clip-path: polygon(13px 0, 100% 0, 100% 100%, 0 100%); }
+  .nav__links { display: flex; align-self: stretch; }
+  .nav__links a {
+    display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 3px solid transparent;
+    font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  }
+  .nav__links a:hover { background: rgba(10, 6, 18, 0.08); }
+  .nav__links a[aria-current='page'] { background: var(--ink); color: var(--yellow); }
+  .nav__links a[aria-current='page'] .dot { --st: var(--yellow); }
+  .nav--dark .nav__links a:hover { background: rgba(255, 255, 255, 0.08); }
+  .nav--dark .nav__links a[aria-current='page'] { background: transparent; color: #fff; border-bottom-color: var(--red); }
+
+  .nav__patch { position: relative; display: flex; }
+  .patches {
+    position: absolute; top: 100%; left: 0; width: 330px; padding: 14px 16px 12px; background: var(--ink); color: var(--text); border-top: 3px solid var(--yellow);
+    opacity: 0; visibility: hidden; translate: 0 -6px; transition: opacity 0.18s, translate 0.18s var(--ease), visibility 0s 0.18s;
+  }
+  .nav__patch:hover .patches, .nav__patch:focus-within .patches { opacity: 1; visibility: visible; translate: 0; transition-delay: 0s; }
+  .nav--dark .patches { border-top-color: var(--red); }
+  .patches__head { margin: 0 0 8px; font-size: 12px; color: var(--yellow); }
+  .patches ul { margin: 0; padding: 0; list-style: none; }
+  .patches li { display: grid; grid-template-columns: 1fr auto 9.5em; gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 13px; color: var(--muted); }
+  .patches li .hud { font-size: 12px; letter-spacing: 0.08em; }
+  .patches__v { font-weight: 700; color: var(--soft); }
+  .patches__what { text-align: right; }
+  .patches li.is-now .patches__v, .patches li.is-now .patches__what { color: #fff; }
+  .patches li.is-base .patches__what { color: var(--yellow); }
+  .nav--dark .patches li.is-base .patches__what { color: var(--red-text); }
+  .patches__foot { margin: 10px 0 0; font-size: 12px; color: var(--dim); }
+
+  .nav__out { display: flex; align-items: center; gap: 6px; }
+  .nav__gh { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+  .nav__nexus { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; background: var(--ink); color: var(--yellow); font-weight: 800; font-size: 12px; letter-spacing: 0.08em; text-decoration: none; }
+  .nav--dark .nav__nexus { background: var(--yellow); color: var(--ink); }
+
+  .nav__burger { display: none; flex-direction: column; justify-content: center; gap: 5px; width: 46px; height: 46px; padding: 0 12px; border: 0; background: var(--ink); }
+  .nav__burger span { height: 3px; background: var(--yellow); }
+  .nav__burger span:nth-child(2) { width: 70%; }
+
+  .ribbon { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px var(--gutter); overflow: hidden; background: #12030a; border-bottom: 2px solid var(--red); color: #fff; font-size: 14px; letter-spacing: 0.16em; text-decoration: none; }
+  .ribbon > * { position: relative; }
+  .ribbon .fx-bw { position: absolute; animation-duration: 6s; }
+  .ribbon__text { flex: 1; min-width: 0; }
+  .ribbon__lead { color: var(--red-text); }
+  .ribbon__go { color: var(--yellow); }
+
+  .menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 13px 0 0 16px; border: 0; background: var(--yellow); color: var(--ink); overflow: hidden; }
+  .menu:popover-open { display: flex; flex-direction: column; }
+  .menu__top { display: flex; justify-content: space-between; align-items: center; padding-right: 16px; }
+  .menu__close { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 0; background: var(--ink); color: var(--yellow); }
+  .menu__links { display: flex; flex-direction: column; gap: 4px; margin-top: 56px; }
+  .menu__links a { display: flex; align-items: baseline; gap: 14px; padding: 8px 0; font-weight: 800; font-size: 44px; line-height: 1; text-transform: uppercase; text-decoration: none; animation: cx-in 0.7s var(--ease) both; }
+  .menu__links a .hud { font-size: 16px; letter-spacing: 0; }
+  .menu__links a[aria-current='page'] .menu__label { text-decoration: underline; text-decoration-thickness: 5px; text-underline-offset: 6px; }
+  .menu__banner { margin-top: auto; align-self: flex-end; padding: 16px 16px 16px 24px; background: var(--ink); color: var(--yellow); font-weight: 800; font-size: 15px; letter-spacing: 0.05em; }
+  .menu__social { display: flex; gap: 18px; margin: 14px 0 12px; font-weight: 700; font-size: 14px; }
+  .menu__social a { padding: 10px 0; }
+  .menu__stripe { position: relative; height: 22px; margin-left: -16px; background-image: var(--stripe); background-size: var(--stripe-size); }
+
+  @media (max-width: 860px) {
+    .ribbon { font-size: 12px; letter-spacing: 0.1em; }
+  }
+  @media (max-width: 1080px) {
+    .nav__right { display: none; }
+    .nav__burger { display: flex; }
+  }
+</style>
